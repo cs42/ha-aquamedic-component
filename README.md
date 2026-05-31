@@ -138,6 +138,32 @@ The correct server is pre-selected automatically based on your Home Assistant la
 
 After setup, options (refresh interval) can be changed via **Settings → Devices & Services → Aqua Medic → Configure**.
 
+### Troubleshooting
+
+| Symptom | What to check |
+|---|---|
+| Login fails (`invalid_auth`) | E-mail/password match the Aqua Medic app; wrong password → AEP code `1000033` |
+| No devices / wrong state | **Gizwits server** must match your app region (EU / US / China) |
+| Log: `Falling back to legacy Open API` | AEP/Gateway rejected the session; integration still works via legacy API |
+| Token errors `505` / `526` | Reload integration; JWT refresh runs automatically |
+| Controls ignored | Check device is online in the app; Gateway control may fall back to AEP then legacy |
+
+Technical background: [AQUA_MEDIC_API.md](../AQUA_MEDIC_API.md) (parent repo).
+
+---
+
+## Development
+
+This repo is a [uv](https://docs.astral.sh/uv/) project (`pyproject.toml` + `uv.lock`). Python **3.14.2+** (required by current Home Assistant test deps). The virtualenv lives in `.venv/`.
+
+```bash
+cd ha-aquamedic-component
+uv sync          # create/update .venv from lockfile
+uv run pytest tests/ -q
+uv run pre-commit run --all-files
+uv run ruff check custom_components scripts tests
+```
+
 ---
 
 ## License

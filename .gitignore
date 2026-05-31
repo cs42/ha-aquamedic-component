@@ -25,9 +25,18 @@ reports/
 
 # Environments
 .env
-.venv
+.venv/
 env/
 venv/
+pyvenv.cfg
+
+# Stray uv/pip venv at repo root (use .venv only)
+/bin/
+/lib/
+/lib64/
+/include/
+/CACHEDIR.TAG
+/.lock
 
 # Type checkers
 .mypy_cache/
