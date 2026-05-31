@@ -17,6 +17,8 @@
 
 Steuern Sie Ihre Aqua Medic Pumpen über die Gizwits-Cloud-API mit Home Assistant.
 
+**Cloud-Stack (ab v0.3):** Anmeldung und Geräteliste über das regionale **AEP**-Backend (z. B. `euaepapp.gizwits.com` für Europa), Steuerung über die **Gateway-API** (`euapi.gizwitsapi.com`). Schlägt AEP fehl, weicht die Integration automatisch auf die ältere Open API aus. Die gewählte **Region** muss zur Aqua-Medic-App passen. Details: [AQUA_MEDIC_API.md](../../../AQUA_MEDIC_API.md).
+
 ---
 
 ## Unterstützte Geräte

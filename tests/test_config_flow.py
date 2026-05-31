@@ -530,17 +530,21 @@ def test_client_uses_sim_urls_when_region_sim():
     from custom_components.aquamedic.client import AquaMedicClient, _sim_urls
     session = MagicMock(spec=aiohttp.ClientSession)
     client = AquaMedicClient(session, "u", "p", region="sim", sim_host="http://sim:9000")
-    assert client._urls["LOGIN"] == "http://sim:9000/app/login"
+    assert client._aep_base == "http://sim:9000"
+    assert client._legacy_urls["LOGIN"] == "http://sim:9000/app/login"
+    assert client._legacy_urls == _sim_urls("http://sim:9000")
 
 
 def test_client_uses_standard_urls_when_no_sim_host():
     import aiohttp
     from unittest.mock import MagicMock
     from custom_components.aquamedic.client import AquaMedicClient
-    from custom_components.aquamedic.const import GIZWITS_API_URLS
+    from custom_components.aquamedic.const import GIZWITS_API_URLS, GIZWITS_REGION_ENDPOINTS
     session = MagicMock(spec=aiohttp.ClientSession)
     client = AquaMedicClient(session, "u", "p", region="eu")
-    assert client._urls == GIZWITS_API_URLS["eu"]
+    assert client._legacy_urls == GIZWITS_API_URLS["eu"]
+    assert client._aep_base == GIZWITS_REGION_ENDPOINTS["eu"]["aep_base"]
+    assert client._gateway_base == GIZWITS_REGION_ENDPOINTS["eu"]["gateway_base"]
 
 
 # ── Simulator flag: disabled when file absent ─────────────────────────────────

@@ -35,10 +35,15 @@ from homeassistant.helpers.selector import (
 
 from .client import AquaMedicAuthError, AquaMedicClient, AquaMedicConnectionError
 from .const import (
+    CONF_ACCESS_TOKEN,
+    CONF_API_MODE,
     CONF_PASSWORD,
+    CONF_REFRESH_TOKEN,
     CONF_REGION,
     CONF_SCAN_INTERVAL,
     CONF_SIM_HOST,
+    CONF_TOKEN_CREATED_AT,
+    CONF_TOKEN_EXPIRED_AT,
     CONF_USERNAME,
     DEFAULT_REGION,
     DEFAULT_SCAN_INTERVAL,
@@ -208,7 +213,15 @@ class AquaMedicConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         sim_host = inp.get(CONF_SIM_HOST)
 
         session = async_get_clientsession(self.hass)
-        client = AquaMedicClient(session, username, password, region, sim_host=sim_host)
+        ha_lang = self.hass.config.language or "en"
+        client = AquaMedicClient(
+            session,
+            username,
+            password,
+            region,
+            sim_host=sim_host,
+            lang=ha_lang,
+        )
 
         try:
             await client.authenticate()
@@ -260,6 +273,16 @@ class AquaMedicConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         }
         if region == "sim" and sim_host:
             entry_data[CONF_SIM_HOST] = sim_host
+        if isinstance(client.refresh_token, str) and client.refresh_token:
+            entry_data[CONF_REFRESH_TOKEN] = client.refresh_token
+            if isinstance(client.access_token, str) and client.access_token:
+                entry_data[CONF_ACCESS_TOKEN] = client.access_token
+            if client.token_created_at is not None:
+                entry_data[CONF_TOKEN_CREATED_AT] = client.token_created_at
+            if client.token_expired_at is not None:
+                entry_data[CONF_TOKEN_EXPIRED_AT] = client.token_expired_at
+        if isinstance(client.api_mode, str):
+            entry_data[CONF_API_MODE] = client.api_mode
 
         title = f"{username} (simulator)" if region == "sim" else username
         return self.async_create_entry(title=title, data=entry_data)

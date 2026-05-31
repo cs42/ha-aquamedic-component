@@ -10,8 +10,15 @@ _LOGGER = logging.getLogger(__package__)
 # ── Integration identity ──────────────────────────────────────────────────────
 DOMAIN = "aquamedic"
 
-# ── Gizwits App ID (Aqua Medic official app) ─────────────────────────────────
-GIZWITS_APP_ID = "07452c4f036a4be3acedf8dbeef38320"
+# ── Gizwits App credentials (Aqua Medic official app, from APK) ───────────────
+# Android app key — used for AEP + Gateway (REST per AQUA_MEDIC_API.md).
+GIZWITS_APP_KEY = "b45f1f4f31f546378fcfaed7775c4d12"
+# iOS app id — legacy Open API fallback only.
+GIZWITS_LEGACY_APP_ID = "07452c4f036a4be3acedf8dbeef38320"
+# Backward-compatible alias (tests / older references).
+GIZWITS_APP_ID = GIZWITS_APP_KEY
+
+GIZWITS_GATEWAY_API_KEY = "abb2243e83d341a3b75058134c236ab1"
 GIZWITS_USER_AGENT = "gizwitssuperapprn/154300000 CFNetwork/3826.500.131 Darwin/24.5.0"
 
 # ── Config entry keys ─────────────────────────────────────────────────────────
@@ -20,6 +27,11 @@ CONF_USERNAME = "username"
 CONF_PASSWORD = "password"
 CONF_SCAN_INTERVAL = "scan_interval"
 CONF_SIM_HOST = "sim_host"  # only stored when region == "sim"
+CONF_ACCESS_TOKEN = "access_token"
+CONF_REFRESH_TOKEN = "refresh_token"
+CONF_TOKEN_EXPIRED_AT = "token_expired_at"
+CONF_TOKEN_CREATED_AT = "token_created_at"
+CONF_API_MODE = "api_mode"
 
 # ── Simulator defaults ────────────────────────────────────────────────────────
 SIM_DEFAULT_HOST = "http://localhost:8080"
@@ -30,16 +42,42 @@ MIN_SCAN_INTERVAL = 5
 MAX_SCAN_INTERVAL = 300
 UPDATE_INTERVAL = timedelta(seconds=DEFAULT_SCAN_INTERVAL)
 
-# ── Gizwits regions and their API endpoints ───────────────────────────────────
+# ── Gizwits regions (labels for config flow) ───────────────────────────────────
 GIZWITS_REGIONS: dict[str, str] = {
-    "eu": "Europe  (euapi.gizwits.com)",
-    "us": "USA / Asia  (usapi.gizwits.com)",
-    "cn": "China  (api.gizwits.com)",
+    "eu": "Europe  (euaepapp + euapi.gizwitsapi.com)",
+    "us": "USA / Asia  (usaepapp + usapi.gizwitsapi.com)",
+    "cn": "China  (aep-app + api.gizwitsapi.com)",
     "sim": "Simulator  (local server)",
 }
 
-# Note: "sim" URLs are built at runtime from CONF_SIM_HOST (see client.py).
-# The placeholder below is overwritten when the client is instantiated.
+# ── Regional cloud endpoints (AEP + Gateway per region) ───────────────────────
+GIZWITS_REGION_ENDPOINTS: dict[str, dict[str, str]] = {
+    "eu": {
+        "aep_base": "https://euaepapp.gizwits.com",
+        "gateway_base": "https://euapi.gizwitsapi.com",
+    },
+    "us": {
+        "aep_base": "https://usaepapp.gizwits.com",
+        "gateway_base": "https://usapi.gizwitsapi.com",
+    },
+    "cn": {
+        "aep_base": "https://aep-app.gizwits.com",
+        "gateway_base": "https://api.gizwitsapi.com",
+    },
+}
+
+# AEP path suffixes (same on every regional AEP host).
+AEP_PATH_LOGIN_PWD = "/app/smart_home/login/pwd"
+AEP_PATH_REFRESH_TOKEN = "/app/user/refresh_token"
+AEP_PATH_BINDINGS = "/app/bindings"
+AEP_PATH_DEVDATA = "/app/devdata/{device_id}/latest"
+AEP_PATH_CONTROL = "/app/control/{device_id}"
+
+# Gateway path suffixes (same on every regional Gateway host).
+GATEWAY_PATH_DEVICE_CONTROL = "/v2/devices-controller/devices/{device_id}"
+GATEWAY_PATH_DEVICE_QUERY = "/v1/devices-manager/devices/{device_id}/query"
+
+# ── Legacy Open API URLs (fallback) ─────────────────────────────────────────
 GIZWITS_API_URLS: dict[str, dict[str, str]] = {
     "sim": {
         "LOGIN": "http://localhost:8080/app/login",
@@ -74,6 +112,8 @@ GIZWITS_API_URLS: dict[str, dict[str, str]] = {
         "DATAPOINT": "https://api.gizwits.com/app/datapoint",
     },
 }
+
+LEGACY_API_URLS = GIZWITS_API_URLS
 
 # ── Home Assistant language → Gizwits region ─────────────────────────────────
 LANGUAGE_TO_REGION: dict[str, str] = {

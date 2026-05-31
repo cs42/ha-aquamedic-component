@@ -17,6 +17,8 @@
 
 Control your Aqua Medic pumps from Home Assistant via the Gizwits cloud API.
 
+**Cloud stack (v0.3+):** Login and device list use the regional **AEP** backend (e.g. `euaepapp.gizwits.com` for Europe); control commands use the **Gateway API** (`euapi.gizwitsapi.com`). If AEP login fails, the integration automatically falls back to the legacy Open API. Choose the region that matches your Aqua Medic app account (EU / US / China). See [AQUA_MEDIC_API.md](../AQUA_MEDIC_API.md) in the parent repo for details.
+
 ---
 
 ## Supported Devices
