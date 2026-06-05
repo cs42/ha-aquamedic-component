@@ -38,8 +38,10 @@ def test_region_endpoints():
         ep = GIZWITS_REGION_ENDPOINTS[region]
         assert "aep_base" in ep
         assert "gateway_base" in ep
+        assert "open_api_base" in ep
         assert ep["aep_base"].startswith("https://")
         assert ep["gateway_base"].startswith("https://")
+        assert ep["open_api_base"].startswith("https://")
 
 
 def test_smartdrift_product_key():

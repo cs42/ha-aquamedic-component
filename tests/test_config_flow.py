@@ -544,7 +544,7 @@ def test_client_uses_standard_urls_when_no_sim_host():
     client = AquaMedicClient(session, "u", "p", region="eu")
     assert client._legacy_urls == GIZWITS_API_URLS["eu"]
     assert client._aep_base == GIZWITS_REGION_ENDPOINTS["eu"]["aep_base"]
-    assert client._gateway_base == GIZWITS_REGION_ENDPOINTS["eu"]["gateway_base"]
+    assert client._open_api_base == GIZWITS_REGION_ENDPOINTS["eu"]["open_api_base"]
 
 
 # ── Simulator flag: disabled when file absent ─────────────────────────────────

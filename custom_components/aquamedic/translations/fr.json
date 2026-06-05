@@ -52,77 +52,77 @@
   "entity": {
     "button": {
       "refresh": {
-        "name": "Actualiser"
+        "name": "Refresh"
       }
     },
     "switch": {
       "power": {
-        "name": "Alimentation"
+        "name": "Power"
       },
       "pulse_tide": {
-        "name": "Type de vague"
+        "name": "Pulse"
       },
       "feed_switch": {
-        "name": "Mode nourrissage"
+        "name": "Feeding Switch"
       },
       "timer_on": {
-        "name": "Minuterie"
+        "name": "Pause switch"
       },
       "control_0_10v": {
-        "name": "Mode contrôle 0-10V"
+        "name": "0-10V control mode"
       }
     },
     "select": {
       "mode": {
-        "name": "Mode de brassage",
+        "name": "Wave mode",
         "state": {
-          "classic_wave": "Vague classique",
-          "sine_wave": "Vague sinusoïdale",
-          "random_wave": "Vague aléatoire",
-          "constant_flow": "Flux constant"
+          "classic_wave": "Classic Wave Mode",
+          "sine_wave": "Sine Wave Mode",
+          "random_wave": "Random Wave Mode",
+          "constant_flow": "Constant wave"
         }
       },
       "linkage": {
-        "name": "Couplage",
+        "name": "Linkage",
         "state": {
-          "independent": "Indépendant",
-          "master": "Maître",
-          "slave": "Esclave"
+          "independent": "Independent",
+          "master": "Master pump",
+          "slave": "Slave pump"
         }
       }
     },
     "number": {
       "flow": {
-        "name": "Débit"
+        "name": "Flow"
       },
       "frequency": {
-        "name": "Fréquence"
+        "name": "Frequency"
       },
       "feed_time": {
-        "name": "Durée nourrissage"
+        "name": "Feeding pause time"
       }
     },
     "binary_sensor": {
       "fault_overcurrent": {
-        "name": "Défaut surintensité"
+        "name": "Overcurrent fault"
       },
       "fault_overvoltage": {
-        "name": "Défaut surtension"
+        "name": "Overvoltage fault"
       },
       "fault_overtemp": {
-        "name": "Défaut température"
+        "name": "Overtemperature fault"
       },
       "fault_undervoltage": {
-        "name": "Défaut sous-tension"
+        "name": "Undervoltage fault"
       },
       "fault_lockedrotor": {
-        "name": "Défaut rotor bloqué"
+        "name": "Locked rotor fault"
       },
       "fault_no_liveload": {
-        "name": "Défaut marche à vide"
+        "name": "No load fault"
       },
       "fault_uart": {
-        "name": "Défaut communication UART"
+        "name": "UART communication fault"
       }
     }
   }

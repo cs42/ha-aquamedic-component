@@ -127,7 +127,7 @@ class AquaMedicNumberEntity(AquaMedicEntity, NumberEntity):  # type: ignore[misc
         if not (
             self.coordinator.last_update_success
             and dev is not None
-            and dev.is_online
+            and dev.is_online is not False
         ):
             return False
         if self._desc.gated_by_0_10v and self.coordinator.get_control_0_10v(self._did):

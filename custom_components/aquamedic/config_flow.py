@@ -37,6 +37,7 @@ from .client import AquaMedicAuthError, AquaMedicClient, AquaMedicConnectionErro
 from .const import (
     CONF_ACCESS_TOKEN,
     CONF_API_MODE,
+    CONF_DEVICE_LIST_API,
     CONF_PASSWORD,
     CONF_REFRESH_TOKEN,
     CONF_REGION,
@@ -84,7 +85,13 @@ def _log_devices(devices: list[dict]) -> None:
         name = d.get("dev_alias") or d.get("product_name") or "Unknown"
         did = d.get("did", "?")
         pk = d.get("product_key", "?")
-        online = "ONLINE" if d.get("is_online") else "OFFLINE"
+        raw_online = d.get("is_online")
+        if raw_online is True:
+            online = "ONLINE"
+        elif raw_online is False:
+            online = "OFFLINE"
+        else:
+            online = "UNKNOWN"
         _LOGGER.info("  • %-30s | did=%-24s | pk=%-32s | %s", name, did, pk, online)
 
 
@@ -283,6 +290,8 @@ class AquaMedicConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 entry_data[CONF_TOKEN_EXPIRED_AT] = client.token_expired_at
         if isinstance(client.api_mode, str):
             entry_data[CONF_API_MODE] = client.api_mode
+        if isinstance(client.device_list_api, str):
+            entry_data[CONF_DEVICE_LIST_API] = client.device_list_api
 
         title = f"{username} (simulator)" if region == "sim" else username
         return self.async_create_entry(title=title, data=entry_data)

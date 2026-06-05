@@ -151,7 +151,7 @@ class AquaMedicSwitchEntity(AquaMedicEntity, SwitchEntity):  # type: ignore[misc
         return (
             self.coordinator.last_update_success
             and dev is not None
-            and dev.is_online
+            and dev.is_online is not False
         )
 
     @property

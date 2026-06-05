@@ -986,6 +986,7 @@ source = { virtual = "." }
 
 [package.dev-dependencies]
 dev = [
+    { name = "aiohttp" },
     { name = "colorama" },
     { name = "coverage-badge" },
     { name = "genbadge", extra = ["coverage"] },
@@ -1002,6 +1003,7 @@ dev = [
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "aiohttp", specifier = ">=3.13.5" },
     { name = "colorama", specifier = ">=0.4.6" },
     { name = "coverage-badge", specifier = ">=1.1.2" },
     { name = "genbadge", extras = ["coverage"], specifier = ">=1.1.0" },

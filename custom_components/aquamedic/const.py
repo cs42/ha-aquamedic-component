@@ -10,7 +10,7 @@ _LOGGER = logging.getLogger(__package__)
 # ── Integration identity ──────────────────────────────────────────────────────
 DOMAIN = "aquamedic"
 
-# ── Gizwits App credentials (Aqua Medic official app, from APK) ───────────────
+# ── Gizwits App credentials (Aqua Medic official mobile app) ──────────────────
 # Android app key — used for AEP + Gateway (REST per AQUA_MEDIC_API.md).
 GIZWITS_APP_KEY = "b45f1f4f31f546378fcfaed7775c4d12"
 # iOS app id — legacy Open API fallback only.
@@ -32,6 +32,11 @@ CONF_REFRESH_TOKEN = "refresh_token"
 CONF_TOKEN_EXPIRED_AT = "token_expired_at"
 CONF_TOKEN_CREATED_AT = "token_created_at"
 CONF_API_MODE = "api_mode"
+CONF_DEVICE_LIST_API = "device_list_api"
+
+# AEP device-list variants (detected per account after login).
+DEVICE_LIST_SMART_HOME = "smart_home"  # migrated / current app API
+DEVICE_LIST_BINDINGS = "bindings"  # legacy AEP /app/bindings
 
 # ── Simulator defaults ────────────────────────────────────────────────────────
 SIM_DEFAULT_HOST = "http://localhost:8080"
@@ -55,14 +60,17 @@ GIZWITS_REGION_ENDPOINTS: dict[str, dict[str, str]] = {
     "eu": {
         "aep_base": "https://euaepapp.gizwits.com",
         "gateway_base": "https://euapi.gizwitsapi.com",
+        "open_api_base": "https://euapi.gizwits.com",
     },
     "us": {
         "aep_base": "https://usaepapp.gizwits.com",
         "gateway_base": "https://usapi.gizwitsapi.com",
+        "open_api_base": "https://usapi.gizwits.com",
     },
     "cn": {
         "aep_base": "https://aep-app.gizwits.com",
         "gateway_base": "https://api.gizwitsapi.com",
+        "open_api_base": "https://api.gizwits.com",
     },
 }
 
@@ -70,8 +78,10 @@ GIZWITS_REGION_ENDPOINTS: dict[str, dict[str, str]] = {
 AEP_PATH_LOGIN_PWD = "/app/smart_home/login/pwd"
 AEP_PATH_REFRESH_TOKEN = "/app/user/refresh_token"
 AEP_PATH_BINDINGS = "/app/bindings"
+AEP_PATH_USER_DEVICES = "/app/smartHome/v2/users/devices"
 AEP_PATH_DEVDATA = "/app/devdata/{device_id}/latest"
 AEP_PATH_CONTROL = "/app/control/{device_id}"
+AEP_PATH_DATAPOINT = "/app/datapoint"
 
 # Gateway path suffixes (same on every regional Gateway host).
 GATEWAY_PATH_DEVICE_CONTROL = "/v2/devices-controller/devices/{device_id}"

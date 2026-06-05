@@ -119,7 +119,9 @@ class AquaMedicFaultEntity(AquaMedicEntity, BinarySensorEntity):  # type: ignore
     def available(self) -> bool:  # type: ignore[override]
         dev = self._device
         return (
-            self.coordinator.last_update_success and dev is not None and dev.is_online
+            self.coordinator.last_update_success
+            and dev is not None
+            and dev.is_online is not False
         )
 
     @property

@@ -13,6 +13,7 @@ from .client import AquaMedicAuthError, AquaMedicClient, AquaMedicConnectionErro
 from .const import (
     CONF_ACCESS_TOKEN,
     CONF_API_MODE,
+    CONF_DEVICE_LIST_API,
     CONF_PASSWORD,
     CONF_REFRESH_TOKEN,
     CONF_REGION,
@@ -47,6 +48,8 @@ def _persist_client_tokens(
         new_data[CONF_TOKEN_EXPIRED_AT] = client.token_expired_at
     if isinstance(client.api_mode, str):
         new_data[CONF_API_MODE] = client.api_mode
+    if isinstance(client.device_list_api, str):
+        new_data[CONF_DEVICE_LIST_API] = client.device_list_api
     hass.config_entries.async_update_entry(entry, data=new_data)
 
 
@@ -71,6 +74,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         refresh_token=entry.data.get(CONF_REFRESH_TOKEN),
         token_created_at=entry.data.get(CONF_TOKEN_CREATED_AT),
         token_expired_at=entry.data.get(CONF_TOKEN_EXPIRED_AT),
+        device_list_api=entry.data.get(CONF_DEVICE_LIST_API),
     )
 
     try:
@@ -87,9 +91,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     _persist_client_tokens(hass, entry, client)
 
     _LOGGER.info(
-        "[Aqua Medic] Using %s API stack (region=%s).",
+        "[Aqua Medic] Using %s API stack (region=%s, device_list=%s).",
         client.api_mode,
         region,
+        client.device_list_api or "auto",
     )
 
     coordinator = AquaMedicCoordinator(hass, client, scan_interval=interval)
@@ -108,7 +113,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                 dev.name,
                 did,
                 dev.product_key,
-                "ONLINE" if dev.is_online else "OFFLINE",
+                (
+                    "ONLINE"
+                    if dev.is_online is True
+                    else ("OFFLINE" if dev.is_online is False else "UNKNOWN")
+                ),
             )
 
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = coordinator
