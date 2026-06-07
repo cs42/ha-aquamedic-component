@@ -85,6 +85,7 @@ def _log_devices(devices: list[dict]) -> None:
         name = d.get("dev_alias") or d.get("product_name") or "Unknown"
         did = d.get("did", "?")
         pk = d.get("product_key", "?")
+        # Three-state online: True/False/None (unknown for newly detected devices).
         raw_online = d.get("is_online")
         if raw_online is True:
             online = "ONLINE"
@@ -280,6 +281,9 @@ class AquaMedicConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         }
         if region == "sim" and sim_host:
             entry_data[CONF_SIM_HOST] = sim_host
+
+        # Persist AEP tokens so the next HA startup can restore the session
+        # without a full re-login (avoids unnecessary network round-trips).
         if isinstance(client.refresh_token, str) and client.refresh_token:
             entry_data[CONF_REFRESH_TOKEN] = client.refresh_token
             if isinstance(client.access_token, str) and client.access_token:

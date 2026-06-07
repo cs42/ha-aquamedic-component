@@ -48,6 +48,7 @@ def test_device_data_unknown_online():
     assert d.is_online is None
 
 
+def test_device_data_latest_overrides_offline():
     """Gateway query can supply is_online even when device list says offline."""
     device = {**MOCK_DEVICE_OFFLINE}
     latest = {"attr": MOCK_ATTRS, "is_online": True, "updated_at": 1700000000}

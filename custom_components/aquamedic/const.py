@@ -11,11 +11,11 @@ _LOGGER = logging.getLogger(__package__)
 DOMAIN = "aquamedic"
 
 # ── Gizwits App credentials (Aqua Medic official mobile app) ──────────────────
-# Android app key — used for AEP + Gateway (REST per AQUA_MEDIC_API.md).
+# Android app key — used for AEP + Gateway (primary API path).
 GIZWITS_APP_KEY = "b45f1f4f31f546378fcfaed7775c4d12"
 # iOS app id — legacy Open API fallback only.
 GIZWITS_LEGACY_APP_ID = "07452c4f036a4be3acedf8dbeef38320"
-# Backward-compatible alias (tests / older references).
+# Backward-compatible alias kept so older tests / external references still work.
 GIZWITS_APP_ID = GIZWITS_APP_KEY
 
 GIZWITS_GATEWAY_API_KEY = "abb2243e83d341a3b75058134c236ab1"
@@ -27,6 +27,8 @@ CONF_USERNAME = "username"
 CONF_PASSWORD = "password"
 CONF_SCAN_INTERVAL = "scan_interval"
 CONF_SIM_HOST = "sim_host"  # only stored when region == "sim"
+
+# Token / API state persisted across HA restarts (allows session restore).
 CONF_ACCESS_TOKEN = "access_token"
 CONF_REFRESH_TOKEN = "refresh_token"
 CONF_TOKEN_EXPIRED_AT = "token_expired_at"
@@ -34,9 +36,9 @@ CONF_TOKEN_CREATED_AT = "token_created_at"
 CONF_API_MODE = "api_mode"
 CONF_DEVICE_LIST_API = "device_list_api"
 
-# AEP device-list variants (detected per account after login).
-DEVICE_LIST_SMART_HOME = "smart_home"  # migrated / current app API
-DEVICE_LIST_BINDINGS = "bindings"  # legacy AEP /app/bindings
+# AEP device-list variants (auto-detected per account after first login).
+DEVICE_LIST_SMART_HOME = "smart_home"  # migrated / current official app accounts
+DEVICE_LIST_BINDINGS = "bindings"  # legacy AEP /app/bindings accounts
 
 # ── Simulator defaults ────────────────────────────────────────────────────────
 SIM_DEFAULT_HOST = "http://localhost:8080"
@@ -47,7 +49,7 @@ MIN_SCAN_INTERVAL = 5
 MAX_SCAN_INTERVAL = 300
 UPDATE_INTERVAL = timedelta(seconds=DEFAULT_SCAN_INTERVAL)
 
-# ── Gizwits regions (labels for config flow) ───────────────────────────────────
+# ── Gizwits regions (labels for config flow) ─────────────────────────────────
 GIZWITS_REGIONS: dict[str, str] = {
     "eu": "Europe  (euaepapp + euapi.gizwitsapi.com)",
     "us": "USA / Asia  (usaepapp + usapi.gizwitsapi.com)",
@@ -55,7 +57,7 @@ GIZWITS_REGIONS: dict[str, str] = {
     "sim": "Simulator  (local server)",
 }
 
-# ── Regional cloud endpoints (AEP + Gateway per region) ───────────────────────
+# ── Regional cloud endpoints (AEP + Gateway + legacy Open API) ────────────────
 GIZWITS_REGION_ENDPOINTS: dict[str, dict[str, str]] = {
     "eu": {
         "aep_base": "https://euaepapp.gizwits.com",
@@ -74,7 +76,7 @@ GIZWITS_REGION_ENDPOINTS: dict[str, dict[str, str]] = {
     },
 }
 
-# AEP path suffixes (same on every regional AEP host).
+# ── AEP path suffixes (same on every regional AEP host) ──────────────────────
 AEP_PATH_LOGIN_PWD = "/app/smart_home/login/pwd"
 AEP_PATH_REFRESH_TOKEN = "/app/user/refresh_token"
 AEP_PATH_BINDINGS = "/app/bindings"
@@ -83,11 +85,12 @@ AEP_PATH_DEVDATA = "/app/devdata/{device_id}/latest"
 AEP_PATH_CONTROL = "/app/control/{device_id}"
 AEP_PATH_DATAPOINT = "/app/datapoint"
 
-# Gateway path suffixes (same on every regional Gateway host).
+# ── Gateway path suffixes (same on every regional Gateway host) ───────────────
 GATEWAY_PATH_DEVICE_CONTROL = "/v2/devices-controller/devices/{device_id}"
 GATEWAY_PATH_DEVICE_QUERY = "/v1/devices-manager/devices/{device_id}/query"
 
-# ── Legacy Open API URLs (fallback) ─────────────────────────────────────────
+# ── Legacy Open API URLs (fallback for older / non-migrated accounts) ─────────
+# Note: "sim" URLs are built at runtime from CONF_SIM_HOST (see client.py).
 GIZWITS_API_URLS: dict[str, dict[str, str]] = {
     "sim": {
         "LOGIN": "http://localhost:8080/app/login",
@@ -123,6 +126,7 @@ GIZWITS_API_URLS: dict[str, dict[str, str]] = {
     },
 }
 
+# Backward-compatible alias (used in legacy code paths).
 LEGACY_API_URLS = GIZWITS_API_URLS
 
 # ── Home Assistant language → Gizwits region ─────────────────────────────────

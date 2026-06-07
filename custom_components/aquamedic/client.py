@@ -237,9 +237,7 @@ class AquaMedicClient:
             request_kwargs["ssl"] = False
 
         try:
-            async with self._session.request(
-                method, url, **request_kwargs
-            ) as resp:
+            async with self._session.request(method, url, **request_kwargs) as resp:
                 text = await resp.text()
                 try:
                     data = json.loads(text) if text else {}
@@ -366,9 +364,7 @@ class AquaMedicClient:
             raise AquaMedicAuthError(
                 "Legacy Open API unavailable for this account (migrated to AEP)."
             )
-        _LOGGER.info(
-            "Falling back to legacy Open API (region=%s).", self._region
-        )
+        _LOGGER.info("Falling back to legacy Open API (region=%s).", self._region)
         await self._authenticate_legacy()
         self._api_mode = API_MODE_LEGACY
 
@@ -876,8 +872,11 @@ class AquaMedicClient:
     @staticmethod
     def _normalize_gateway_query(raw: dict) -> dict:
         """Map Gateway query response to coordinator ``{attr, is_online, …}`` shape."""
-        inner = raw.get("data") if isinstance(raw.get("data"), dict) else raw
-        payload = inner.get("data") if isinstance(inner.get("data"), dict) else inner
+        # Use explicit intermediates so Pyright can narrow the type after isinstance.
+        _outer = raw.get("data")
+        inner: dict = _outer if isinstance(_outer, dict) else raw
+        _inner = inner.get("data")
+        payload: dict = _inner if isinstance(_inner, dict) else inner
         attrs = payload.get("attrs") or payload.get("attr")
         is_online = payload.get("is_online")
         if is_online is None:
@@ -917,8 +916,7 @@ class AquaMedicClient:
         if "HTTP 404" in msg:
             return False
         return any(
-            token in msg
-            for token in ("505", "526", "1000033", "9004", "9020", "9026")
+            token in msg for token in ("505", "526", "1000033", "9004", "9020", "9026")
         )
 
     async def get_device_data(self, device_id: str) -> dict:
@@ -927,10 +925,7 @@ class AquaMedicClient:
             try:
                 return await self._get_device_data_aep(device_id)
             except AquaMedicAuthError as exc:
-                if (
-                    self._should_fallback_to_legacy(exc)
-                    and self._can_use_legacy()
-                ):
+                if self._should_fallback_to_legacy(exc) and self._can_use_legacy():
                     await self._switch_to_legacy()
                     return await self.get_device_data(device_id)
                 raise

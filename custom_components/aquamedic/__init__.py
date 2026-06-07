@@ -63,6 +63,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     session = async_get_clientsession(hass)
     ha_lang = hass.config.language or "en"
+
+    # Restore persisted AEP session tokens to skip a full re-login when possible.
     client = AquaMedicClient(
         session,
         username,
@@ -88,6 +90,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         _LOGGER.error("Cannot connect to Gizwits API: %s", exc)
         raise ConfigEntryNotReady from exc
 
+    # Persist refreshed tokens back into the config entry.
     _persist_client_tokens(hass, entry, client)
 
     _LOGGER.info(

@@ -14,9 +14,23 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from .const import DOMAIN, SMARTDRIFT_PRODUCT_KEY
 from .coordinator import AquaMedicCoordinator
 from .entity import AquaMedicEntity
-from .labels import LINKAGE_OPTIONS, LINKAGE_RAW_MAP, MODE_OPTIONS, MODE_RAW_MAP
 
 _LOGGER = logging.getLogger(__name__)
+
+MODE_OPTIONS = ["classic_wave", "sine_wave", "random_wave", "constant_flow"]
+LINKAGE_OPTIONS = ["independent", "master", "slave"]
+
+MODE_RAW_MAP: dict[str, str] = {
+    "经典造浪": "classic_wave",
+    "正弦造浪": "sine_wave",
+    "随机造浪": "random_wave",
+    "恒流造浪": "constant_flow",
+}
+LINKAGE_RAW_MAP: dict[str, str] = {
+    "独立": "independent",
+    "主机": "master",
+    "从机": "slave",
+}
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -81,7 +95,8 @@ class AquaMedicSelectEntity(AquaMedicEntity, SelectEntity):  # type: ignore[misc
     @property
     def available(self) -> bool:  # type: ignore[override]
         dev = self._device
-        return (
+        # is_online is bool | None: None means "unknown" → treat as available (optimistic).
+        return bool(
             self.coordinator.last_update_success
             and dev is not None
             and dev.is_online is not False
