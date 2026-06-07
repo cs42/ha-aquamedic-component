@@ -384,7 +384,7 @@ class SimulatorState:
     # ── Auth helpers ──────────────────────────────────────────────────────────
 
     def login(self, username: str, password: str) -> dict | None:
-        """Validate credentials; return legacy token payload or None."""
+        """Validate credentials; return token payload or None."""
         if username == self.username and password == self.password:
             token = str(uuid.uuid4()).replace("-", "")
             uid = str(uuid.uuid4()).replace("-", "")
@@ -393,42 +393,6 @@ class SimulatorState:
             return {"token": token, "uid": uid, "expire_at": int(time.time()) + 86400}
         log.warning("LOGIN FAILED  user=%s", username)
         return None
-
-    def login_aep(self, account: str, password: str) -> dict | None:
-        """AEP password login — returns envelope with JWT."""
-        if account != self.username or password != self.password:
-            log.warning("AEP LOGIN FAILED  user=%s", account)
-            return None
-        token = str(uuid.uuid4()).replace("-", "")
-        uid = str(uuid.uuid4()).replace("-", "")
-        self._tokens[token] = account
-        now = int(time.time())
-        log.info("AEP LOGIN  %s  →  jwt %s…", account, token[:8])
-        return {
-            "code": 200,
-            "message": "ok",
-            "data": {
-                "uid": uid,
-                "jwtAuthenticationDto": {"token": token},
-                "refreshToken": str(uuid.uuid4()).replace("-", ""),
-                "createdAt": now,
-                "expiredAt": now + 86400,
-            },
-        }
-
-    def refresh_aep(self, refresh_token: str) -> dict | None:
-        """AEP token refresh."""
-        token = str(uuid.uuid4()).replace("-", "")
-        now = int(time.time())
-        return {
-            "code": 200,
-            "data": {
-                "token": token,
-                "refresh_token": refresh_token,
-                "created_at": now,
-                "expired_at": now + 86400,
-            },
-        }
 
     def is_authenticated(self, token: str | None) -> bool:
         return token is not None and token in self._tokens
@@ -487,13 +451,7 @@ class GizwitsHandler(BaseHTTPRequestHandler):
             return None
 
     def _token(self) -> str | None:
-        token = self.headers.get("X-Gizwits-User-token")
-        if token:
-            return token
-        auth = self.headers.get("Authorization", "")
-        if auth.lower().startswith("bearer "):
-            return auth[7:].strip()
-        return auth.strip() or None
+        return self.headers.get("X-Gizwits-User-token")
 
     # ── Path parsing ──────────────────────────────────────────────────────────
 
@@ -529,28 +487,6 @@ class GizwitsHandler(BaseHTTPRequestHandler):
                 return
             self._send_json(dev.to_latest())
             self._log("GET", 200, f"did={did}  attrs={list(dev.attrs.keys())[:4]}…")
-            return
-
-        # GET /v1/devices-manager/devices/<did>/query  (Gateway)
-        if path.startswith("/v1/devices-manager/devices/") and path.endswith("/query"):
-            if not self.state.is_authenticated(self._token()):
-                self._send_error(401, "Unauthorized")
-                return
-            parts = path.split("/")
-            did = parts[4] if len(parts) > 4 else ""
-            dev = self.state.get_device(did)
-            if dev is None:
-                self._send_error(404, "Device not found")
-                return
-            self._send_json(
-                {
-                    "data": {
-                        "attrs": dev.attrs,
-                        "updated_at": int(time.time()),
-                    }
-                }
-            )
-            self._log("GET", 200, f"gateway query did={did}")
             return
 
         # GET /app/datapoint?product_key=<pk>
@@ -599,67 +535,6 @@ class GizwitsHandler(BaseHTTPRequestHandler):
             else:
                 self._send_error(400, "username or password error")
                 self._log("POST", 400, "bad credentials")
-            return
-
-        # POST /app/smart_home/login/pwd  (AEP)
-        if path == "/app/smart_home/login/pwd":
-            body = self._read_json()
-            if body is None:
-                self._send_error(400, "Invalid JSON")
-                return
-            data = body.get("data") or {}
-            result = self.state.login_aep(
-                data.get("account", ""), data.get("password", "")
-            )
-            if result:
-                self._send_json(result)
-                self._log("POST", 200, "aep login ok")
-            else:
-                self._send_json({"code": 1000033, "message": "bad credentials"}, 200)
-                self._log("POST", 200, "aep login failed")
-            return
-
-        # POST /app/user/refresh_token  (AEP)
-        if path == "/app/user/refresh_token":
-            if not self.state.is_authenticated(self._token()):
-                self._send_error(401, "Unauthorized")
-                return
-            body = self._read_json()
-            if body is None:
-                self._send_error(400, "Invalid JSON")
-                return
-            data = (body.get("data") or {})
-            rt = data.get("refresh_token", "")
-            result = self.state.refresh_aep(rt)
-            if result:
-                new_tok = result["data"]["token"]
-                self.state._tokens[new_tok] = self.state.username
-                self._send_json(result)
-                self._log("POST", 200, "aep refresh ok")
-            else:
-                self._send_error(400, "refresh failed")
-            return
-
-        # POST /v2/devices-controller/devices/<did>  (Gateway)
-        if path.startswith("/v2/devices-controller/devices/"):
-            if not self.state.is_authenticated(self._token()):
-                self._send_error(401, "Unauthorized")
-                return
-            did = path.rsplit("/", 1)[-1]
-            dev = self.state.get_device(did)
-            if dev is None:
-                self._send_error(404, "Device not found")
-                return
-            body = self._read_json()
-            if body is None:
-                self._send_error(400, "Invalid JSON")
-                return
-            for block in body.get("datas", []):
-                attrs = block.get("attrs", {})
-                if attrs:
-                    dev.update_attrs(attrs)
-            self._send_json({"success": True})
-            self._log("POST", 200, f"gateway control did={did}")
             return
 
         # POST /app/control/<did>
